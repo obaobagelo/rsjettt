@@ -23,6 +23,7 @@ jobs:
           java -jar apktool.jar d -r patch/base.apk -o work
           python3 patch/fix.py work
           python3 patch/fix_hz.py work
+          python3 patch/fix_panel.py work
           java -jar apktool.jar b work -o unsigned.apk
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
           AJ=$ANDROID_HOME/platforms/$(ls $ANDROID_HOME/platforms | grep -E '^android-[0-9]+$' | sort -V | tail -1)/android.jar
@@ -32,12 +33,12 @@ jobs:
           cp dexout/classes.dex classes3.dex
           zip -q unsigned.apk classes3.dex
           $BT/zipalign -p -f 4 unsigned.apk aligned.apk
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.5.apk aligned.apk
-          $BT/apksigner verify JettSpace-v2.9.5.apk
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.6.apk aligned.apk
+          $BT/apksigner verify JettSpace-v2.9.6.apk
       - uses: actions/upload-artifact@v4
         with:
           name: fixed
-          path: JettSpace-v2.9.5.apk
+          path: JettSpace-v2.9.6.apk
   test:
     needs: patch
     runs-on: ubuntu-latest
@@ -62,7 +63,7 @@ jobs:
         run: |
           cat shots/result.txt
           grep -q LOLOS shots/result.txt
-          gh release create v2.9.5 JettSpace-v2.9.5.apk --title "Jett Space 2.9.5" --notes "Perbaikan Refresh Rate di panel; Turbo dan Hemat tetap terpisah. Lolos tes muat di emulator Android 12." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.5 JettSpace-v2.9.5.apk --clobber
+          gh release create v2.9.6 JettSpace-v2.9.6.apk --title "Jett Space 2.9.6" --notes "Baris mode dan panel Notifikasi dihapus dari Panel Control." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.6 JettSpace-v2.9.6.apk --clobber
       - name: Simpan hasil tes
         if: always()
         run: |

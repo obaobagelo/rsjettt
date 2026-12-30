@@ -1,2 +1,2 @@
-# Panel dibuka di atas beranda.
-adb shell input tap 66 215; sleep 4; shot 03-panel
+# Buka panel dari tombol + di bar monitor.
+adb shell input tap 83 217; sleep 4; shot 03-panel
