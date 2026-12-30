@@ -31,6 +31,11 @@ jobs:
         with:
           name: fixed
           path: JettSpace-v2.9.3.apk
+      - name: Terbitkan APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v2.9.3 JettSpace-v2.9.3.apk --title "Jett Space 2.9.3" --notes "Perbaikan: Turbo Mode dan Hemat Baterai tidak saling mematikan." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.3 JettSpace-v2.9.3.apk --clobber
   test:
     needs: patch
     runs-on: ubuntu-latest
