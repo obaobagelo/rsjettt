@@ -51,6 +51,10 @@ public final class HzPicker {
         return Math.round(display(c).getRefreshRate());
     }
 
+    public static boolean on(Context c, int chosen) {
+        return chosen != 0 && actual(c) == chosen;
+    }
+
     public static void close() {
         handler.removeCallbacksAndMessages(null);
         if (window == null) return;

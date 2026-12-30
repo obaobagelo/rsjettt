@@ -16,22 +16,25 @@ src, n = re.subn(r"\.method [^\n]*nextHz\(\)V\n.*?\.end method", lambda m: f""".
 assert n == 1
 
 # Tombol hanya menyala bila layar benar-benar memakai Hz yang dipilih.
-# Kasus ke-1 pada active(I) adalah tombol Refresh Rate.
-block = re.search(r"\.method [^\n]*active\(I\)Z\n.*?\.end method", src, flags=re.S).group(0)
-table = re.search(r"\.packed-switch 0x0\n(.*?)\.end packed-switch", block, flags=re.S).group(1).split()
-label = table[1]
-start = block.index(f"\n    {label}\n") + len(label) + 6
-new = block[:start] + f"""    iget v2, p0, {P}->hzChoice:I
-    if-eqz v2, :hz_off
-    invoke-static {{p0}}, {H}->actual(Landroid/content/Context;)I
+# Indeks tombol Refresh Rate = 2; tombol lain tetap memakai kode asli.
+src, n = re.subn(r"\.method [^\n]*active\(I\)Z\n", ".method private activeBase(I)Z\n", src)
+assert n == 1
+src += f"""
+
+.method active(I)Z
+    .locals 2
+    const/4 v0, 0x2
+    if-ne p1, v0, :other
+    iget v0, p0, {P}->hzChoice:I
+    invoke-static {{p0, v0}}, {H}->on(Landroid/content/Context;I)Z
     move-result v1
-    if-ne v1, v2, :hz_off
-    return v0
-    :hz_off
-    const/4 v1, 0x0
     return v1
-""" + block[start:]
-src = src.replace(block, new)
+    :other
+    invoke-direct {{p0, p1}}, {P}->activeBase(I)Z
+    move-result v1
+    return v1
+.end method
+"""
 
 # Menerima pilihan dari HzPicker.
 src, n = re.subn(r"(\.super Landroid/app/Service;\n)", r"\1\n.implements Ljava/util/function/IntConsumer;\n", src)

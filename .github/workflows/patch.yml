@@ -32,17 +32,12 @@ jobs:
           cp dexout/classes.dex classes3.dex
           zip -q unsigned.apk classes3.dex
           $BT/zipalign -p -f 4 unsigned.apk aligned.apk
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.4.apk aligned.apk
-          $BT/apksigner verify JettSpace-v2.9.4.apk
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.5.apk aligned.apk
+          $BT/apksigner verify JettSpace-v2.9.5.apk
       - uses: actions/upload-artifact@v4
         with:
           name: fixed
-          path: JettSpace-v2.9.4.apk
-      - name: Terbitkan APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v2.9.4 JettSpace-v2.9.4.apk --title "Jett Space 2.9.4" --notes "Perbaikan Refresh Rate di panel; Turbo dan Hemat tetap terpisah." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.4 JettSpace-v2.9.4.apk --clobber
+          path: JettSpace-v2.9.5.apk
   test:
     needs: patch
     runs-on: ubuntu-latest
@@ -56,11 +51,18 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 31
           target: google_apis
           arch: x86_64
           profile: pixel_5
           script: bash patch/test.sh
+      - name: Terbitkan APK hanya bila lolos tes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat shots/result.txt
+          grep -q LOLOS shots/result.txt
+          gh release create v2.9.5 JettSpace-v2.9.5.apk --title "Jett Space 2.9.5" --notes "Perbaikan Refresh Rate di panel; Turbo dan Hemat tetap terpisah. Lolos tes muat di emulator Android 12." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.5 JettSpace-v2.9.5.apk --clobber
       - name: Simpan hasil tes
         if: always()
         run: |
