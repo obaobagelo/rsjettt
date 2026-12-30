@@ -22,20 +22,27 @@ jobs:
           curl -fsSL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
           java -jar apktool.jar d -r patch/base.apk -o work
           python3 patch/fix.py work
+          python3 patch/fix_hz.py work
           java -jar apktool.jar b work -o unsigned.apk
           BT=$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          AJ=$ANDROID_HOME/platforms/$(ls $ANDROID_HOME/platforms | grep -E '^android-[0-9]+$' | sort -V | tail -1)/android.jar
+          mkdir -p classes dexout
+          javac --release 8 -cp $AJ -d classes patch/java/*.java
+          $BT/d8 --min-api 29 --lib $AJ --output dexout classes/com/jettspace/gamespace/*.class
+          cp dexout/classes.dex classes3.dex
+          zip -q unsigned.apk classes3.dex
           $BT/zipalign -p -f 4 unsigned.apk aligned.apk
-          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.3.apk aligned.apk
-          $BT/apksigner verify JettSpace-v2.9.3.apk
+          $BT/apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --out JettSpace-v2.9.4.apk aligned.apk
+          $BT/apksigner verify JettSpace-v2.9.4.apk
       - uses: actions/upload-artifact@v4
         with:
           name: fixed
-          path: JettSpace-v2.9.3.apk
+          path: JettSpace-v2.9.4.apk
       - name: Terbitkan APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v2.9.3 JettSpace-v2.9.3.apk --title "Jett Space 2.9.3" --notes "Perbaikan: Turbo Mode dan Hemat Baterai tidak saling mematikan." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.3 JettSpace-v2.9.3.apk --clobber
+          gh release create v2.9.4 JettSpace-v2.9.4.apk --title "Jett Space 2.9.4" --notes "Perbaikan Refresh Rate di panel; Turbo dan Hemat tetap terpisah." --target "${{ github.sha }}" --latest=false || gh release upload v2.9.4 JettSpace-v2.9.4.apk --clobber
   test:
     needs: patch
     runs-on: ubuntu-latest

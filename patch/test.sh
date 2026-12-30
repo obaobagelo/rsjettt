@@ -2,7 +2,7 @@
 P=com.jettspace.gamespace
 mkdir -p shots
 adb root; adb wait-for-device; sleep 3
-adb install JettSpace-v2.9.3.apk
+adb install JettSpace-v2.9.4.apk
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow
 adb shell appops set $P WRITE_SETTINGS allow
