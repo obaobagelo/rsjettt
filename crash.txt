@@ -1,0 +1,1 @@
+12-30 23:30:56.104   521  2058 I ActivityManager: Background started FGS: Allowed [callingPackage: com.android.shell; callingUid: 0; uidState: NONE; intent: Intent { cmp=com.jettspace.gamespace/.PanelService }; code:SYSTEM_UID; tempAllowListReason:<null>; targetSdkVersion:33; callerTargetSdkVersion:-1; startForegroundCount:0; bindFromPackage:null]
